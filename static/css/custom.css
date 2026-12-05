@@ -11,29 +11,29 @@ html {
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: #0f172a;
+    background: #152b47;
 }
 ::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: #315075;
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: #45b37e;
 }
 
 /* Glassmorphism utility classes */
 .glass-panel {
-    background: rgba(30, 41, 59, 0.7);
+    background: rgba(28, 54, 87, 0.78);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(101, 201, 152, 0.22);
 }
 
 .glass-panel-light {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(243, 251, 246, 0.9);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(226, 232, 240, 0.8);
+    border: 1px solid rgba(191, 234, 209, 0.85);
 }
 
 /* Print Optimization for ATS Resume */

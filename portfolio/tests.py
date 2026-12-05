@@ -52,7 +52,7 @@ class PortfolioEnterpriseTests(TestCase):
 
     def test_seed_cv_populates_experiences(self):
         """Verify professional experiences timeline."""
-        visy = Experience.objects.filter(company="Visy Industries").first()
+        visy = Experience.objects.filter(company="NexxTec IT (Acct: Visy Industries)").first()
         self.assertIsNotNone(visy)
         self.assertEqual(visy.role, "Senior Application Developer")
         self.assertEqual(visy.category_tag, "Enterprise & SAP")
@@ -64,6 +64,32 @@ class PortfolioEnterpriseTests(TestCase):
 
         earlier_exps = Experience.objects.filter(is_earlier=True)
         self.assertEqual(earlier_exps.count(), 5)
+
+    def test_seed_cv_prunes_stale_and_duplicate_experiences(self):
+        """Verify re-running seed_cv removes stale or duplicate Experience rows."""
+        initial_count = Experience.objects.count()
+        # Simulate an old renamed record and an exact duplicate record
+        Experience.objects.create(
+            company="Old Renamed Company",
+            role="Senior Application Developer",
+            start_date="Sep 2025",
+            end_date="Sep 2026",
+            order=1,
+        )
+        Experience.objects.create(
+            company="MissionLens",
+            role="Full Stack .NET Developer",
+            start_date="Oct 2025",
+            end_date="Feb 2026",
+            order=2,
+        )
+        self.assertEqual(Experience.objects.count(), initial_count + 2)
+
+        call_command("seed_cv")
+
+        self.assertEqual(Experience.objects.count(), initial_count)
+        self.assertFalse(Experience.objects.filter(company="Old Renamed Company").exists())
+        self.assertEqual(Experience.objects.filter(company="MissionLens").count(), 1)
 
     def test_seed_cv_populates_projects(self):
         """Verify featured architectural projects."""

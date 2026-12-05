@@ -24,22 +24,22 @@ class ContactForm(forms.ModelForm):
         fields = ["name", "email", "subject", "message"]
         widgets = {
             "name": forms.TextInput(attrs={
-                "class": "w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200 text-sm",
+                "class": "w-full px-4 py-3 bg-navy-50/60 dark:bg-navy-950/70 border border-navy-200 dark:border-navy-700 rounded-lg text-navy-900 dark:text-navy-50 placeholder-navy-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition duration-200 text-sm",
                 "placeholder": "Your Full Name or Organization",
                 "required": True,
             }),
             "email": forms.EmailInput(attrs={
-                "class": "w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200 text-sm",
+                "class": "w-full px-4 py-3 bg-navy-50/60 dark:bg-navy-950/70 border border-navy-200 dark:border-navy-700 rounded-lg text-navy-900 dark:text-navy-50 placeholder-navy-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition duration-200 text-sm",
                 "placeholder": "you@company.com",
                 "required": True,
             }),
             "subject": forms.TextInput(attrs={
-                "class": "w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200 text-sm",
+                "class": "w-full px-4 py-3 bg-navy-50/60 dark:bg-navy-950/70 border border-navy-200 dark:border-navy-700 rounded-lg text-navy-900 dark:text-navy-50 placeholder-navy-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition duration-200 text-sm",
                 "placeholder": "Project Consultation, Full-Stack Opportunity, Technical Advisory...",
                 "required": True,
             }),
             "message": forms.Textarea(attrs={
-                "class": "w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200 text-sm",
+                "class": "w-full px-4 py-3 bg-navy-50/60 dark:bg-navy-950/70 border border-navy-200 dark:border-navy-700 rounded-lg text-navy-900 dark:text-navy-50 placeholder-navy-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition duration-200 text-sm",
                 "placeholder": "Describe your architectural challenge, technical requirements, or schedule an exploratory interview...",
                 "rows": 5,
                 "required": True,

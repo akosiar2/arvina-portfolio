@@ -1,4 +1,5 @@
 from django.core.management.base import BaseCommand
+from django.db import transaction
 from portfolio.models import (
     CandidateProfile,
     SkillCategory,
@@ -14,6 +15,12 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("Beginning CV database seeding..."))
 
+        with transaction.atomic():
+            self._seed_data()
+
+        self.stdout.write(self.style.SUCCESS("\nDatabase successfully seeded with Arvin Roman Agramon's complete CV!"))
+
+    def _seed_data(self):
         # 1. Candidate Profile
         profile_data = {
             "name": "Arvin Roman Agramon",
@@ -38,10 +45,16 @@ class Command(BaseCommand):
             "avatar_url": "",
         }
 
+        matching_profiles = CandidateProfile.objects.filter(email=profile_data["email"])
+        if matching_profiles.count() > 1:
+            keep = matching_profiles.first()
+            matching_profiles.exclude(pk=keep.pk).delete()
+
         profile, created = CandidateProfile.objects.update_or_create(
             email=profile_data["email"],
             defaults=profile_data,
         )
+        CandidateProfile.objects.exclude(pk=profile.pk).delete()
         self.stdout.write(self.style.SUCCESS(f"Candidate profile synced: {profile.name}"))
 
         # 2. Skill Categories and Core Competencies Matrix
@@ -142,14 +155,21 @@ class Command(BaseCommand):
             },
         ]
 
+        synced_category_ids = []
+        synced_skill_ids = []
         for cat_data in categories_data:
             skills = cat_data.pop("skills")
             cat_obj, _ = SkillCategory.objects.update_or_create(
                 slug=cat_data["slug"],
                 defaults=cat_data,
             )
+            synced_category_ids.append(cat_obj.pk)
             for idx, skill_info in enumerate(skills, start=1):
-                Skill.objects.update_or_create(
+                matching_skills = Skill.objects.filter(category=cat_obj, name=skill_info["name"])
+                if matching_skills.count() > 1:
+                    keep = matching_skills.first()
+                    matching_skills.exclude(pk=keep.pk).delete()
+                skill_obj, _ = Skill.objects.update_or_create(
                     category=cat_obj,
                     name=skill_info["name"],
                     defaults={
@@ -159,12 +179,15 @@ class Command(BaseCommand):
                         "order": idx,
                     },
                 )
+                synced_skill_ids.append(skill_obj.pk)
+        Skill.objects.exclude(pk__in=synced_skill_ids).delete()
+        SkillCategory.objects.exclude(pk__in=synced_category_ids).delete()
         self.stdout.write(self.style.SUCCESS("Skill categories and competencies synced."))
 
         # 3. Professional Experience Records
         experiences_data = [
             {
-                "company": "Visy Industries",
+                "company": "NexxTec IT (Acct: Visy Industries)",
                 "role": "Senior Application Developer",
                 "location": "Melbourne, Australia (Remote)",
                 "start_date": "Sep 2025",
@@ -207,7 +230,7 @@ class Command(BaseCommand):
                 "company_url": "https://missionlens.org",
             },
             {
-                "company": "OnBoard Outsourcing (Equity Transport Group)",
+                "company": "OnBoard Outsourcing (Acct: Equity Transport Group)",
                 "role": "Full Stack .NET Developer",
                 "location": "Melbourne, Australia / Philippines (Remote)",
                 "start_date": "Jun 2024",
@@ -228,7 +251,7 @@ class Command(BaseCommand):
                 "company_url": "https://equitytransport.com.au",
             },
             {
-                "company": "Zywave",
+                "company": "Zywave Philippines",
                 "role": "Software Engineer",
                 "location": "Remote",
                 "start_date": "Jan 2024",
@@ -248,7 +271,7 @@ class Command(BaseCommand):
                 "company_url": "https://www.zywave.com",
             },
             {
-                "company": "EMAPTA (Springboard Research Ltd.)",
+                "company": "EMAPTA (Acct: Springboard Research Ltd.)",
                 "role": "Senior ASP.Net Developer",
                 "location": "Philippines / Global Offshore",
                 "start_date": "Jun 2022",
@@ -288,7 +311,7 @@ class Command(BaseCommand):
                 "company_url": "https://www.codev.com",
             },
             {
-                "company": "iLucent Outsource Solutions",
+                "company": "iLucent Outsource Solutions (Acct: US Healthcare)",
                 "role": "Senior Software Developer",
                 "location": "Philippines",
                 "start_date": "Sep 2020",
@@ -328,7 +351,7 @@ class Command(BaseCommand):
             },
             # Earlier Career Experience Records (2009–2020)
             {
-                "company": "C9 Creative Digital Solutions",
+                "company": "C9 Creative Digital Solutions (Acct: YouLend UK)",
                 "role": "Software Support Engineer",
                 "location": "Philippines",
                 "start_date": "Dec 2019",
@@ -347,7 +370,7 @@ class Command(BaseCommand):
                 "company_url": "",
             },
             {
-                "company": "Sourcecloud Ltd",
+                "company": "Sourcecloud Ltd (Acct: HR4UK)",
                 "role": "Software Engineer",
                 "location": "UK / Remote",
                 "start_date": "Dec 2016",
@@ -424,13 +447,30 @@ class Command(BaseCommand):
             },
         ]
 
+        synced_experience_ids = []
         for exp_data in experiences_data:
-            Experience.objects.update_or_create(
+            # Remove any pre-existing duplicate rows sharing the same natural key
+            matching_exps = Experience.objects.filter(
+                company=exp_data["company"],
+                role=exp_data["role"],
+                start_date=exp_data["start_date"],
+            )
+            if matching_exps.count() > 1:
+                keep = matching_exps.first()
+                matching_exps.exclude(pk=keep.pk).delete()
+
+            exp_obj, _ = Experience.objects.update_or_create(
                 company=exp_data["company"],
                 role=exp_data["role"],
                 start_date=exp_data["start_date"],
                 defaults=exp_data,
             )
+            synced_experience_ids.append(exp_obj.pk)
+
+        # Prune stale experience records whose company/role/start_date changed or were removed
+        stale_exps_deleted, _ = Experience.objects.exclude(pk__in=synced_experience_ids).delete()
+        if stale_exps_deleted:
+            self.stdout.write(self.style.WARNING(f"Removed {stale_exps_deleted} stale/duplicate experience record(s)."))
         self.stdout.write(self.style.SUCCESS(f"Synced {len(experiences_data)} professional experience records."))
 
         # 4. Featured Projects / Architectural Case Studies
@@ -593,11 +633,12 @@ class Command(BaseCommand):
             },
         ]
 
+        synced_project_ids = []
         for proj_data in projects_data:
-            Project.objects.update_or_create(
+            proj_obj, _ = Project.objects.update_or_create(
                 slug=proj_data["slug"],
                 defaults=proj_data,
             )
+            synced_project_ids.append(proj_obj.pk)
+        Project.objects.exclude(pk__in=synced_project_ids).delete()
         self.stdout.write(self.style.SUCCESS(f"Synced {len(projects_data)} featured architectural case studies."))
-
-        self.stdout.write(self.style.SUCCESS("\nDatabase successfully seeded with Arvin Roman Agramon's complete CV!"))
